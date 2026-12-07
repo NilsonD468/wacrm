@@ -211,3 +211,5 @@ rather than here. Details in
 ## License
 
 [MIT](./LICENSE). Fork it, brand it, host it.
+
+CI test - first workflow execution.
