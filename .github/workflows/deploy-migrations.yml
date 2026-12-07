@@ -1,4 +1,4 @@
-name: Deploy Supabase migrations
+name: Check Supabase migration status
 
 on:
   workflow_dispatch:
@@ -7,12 +7,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: supabase-production-migrations
+  group: supabase-migration-preflight
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Apply pending migrations to Supabase
+  inspect:
+    name: Inspect remote migration history (read-only)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -33,18 +33,6 @@ jobs:
           supabase login --token "$SUPABASE_ACCESS_TOKEN"
           supabase link --project-ref gfydyblxpncnvsifnehj --password "$SUPABASE_DB_PASSWORD"
 
-      - name: Mark the two manually applied migrations as applied
-        env:
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-        run: |
-          supabase migration repair 001 002 --status applied --yes --linked
-
-      - name: Apply all remaining migrations
-        env:
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-        run: |
-          supabase db push --linked --include-all --yes
-
-      - name: Show final migration status
+      - name: Display local and remote migration history
         run: |
           supabase migration list --linked
